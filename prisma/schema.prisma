@@ -6,10 +6,116 @@ datasource db {
   provider = "postgresql"
 }
 
-model User {
-  id        String   @id @default(uuid()) @db.Uuid
-  email     String   @unique
-  password  String
-  name      String?
-  createdAt DateTime @default(now())
+enum ExperienceType {
+  work
+  education
+  organization
+}
+
+enum ProjectStatus {
+  ongoing
+  finished
+}
+
+model Profile {
+  id          String       @id @default(uuid()) @db.Uuid
+  name        String
+  headline    String?
+  description String?
+  photoUrl    String?
+  resumeUrl   String?
+  email       String?
+  location    String?
+  createdAt   DateTime     @default(now())
+  socialLinks SocialLink[]
+
+  @@map("profiles")
+}
+
+model SocialLink {
+  id        String  @id @default(uuid()) @db.Uuid
+  profileId String  @db.Uuid
+  platform  String
+  url       String
+  order     Int     @default(0)
+  profile   Profile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+
+  @@map("social_links")
+}
+
+model Skill {
+  id       String         @id @default(uuid()) @db.Uuid
+  name     String         @unique
+  category String?
+  iconUrl  String?
+  order    Int            @default(0)
+  projects ProjectSkill[]
+
+  @@map("skills")
+}
+
+model Project {
+  id        String         @id @default(uuid()) @db.Uuid
+  title     String
+  slug      String         @unique
+  imageUrl  String?
+  status    ProjectStatus  @default(ongoing)
+  order     Int            @default(0)
+  createdAt DateTime       @default(now())
+  detail    ProjectDetail?
+  skills    ProjectSkill[]
+
+  @@map("projects")
+}
+
+model ProjectDetail {
+  id             String   @id @default(uuid()) @db.Uuid
+  projectId      String   @unique @db.Uuid
+  images         String[]
+  problem        String?
+  solution       String?
+  implementation String?
+  keyFeatures    String[]
+  githubUrl      String?
+  siteUrl        String?
+  project        Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@map("project_details")
+}
+
+model ProjectSkill {
+  projectId String  @db.Uuid
+  skillId   String  @db.Uuid
+  project   Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  skill     Skill   @relation(fields: [skillId], references: [id], onDelete: Cascade)
+
+  @@id([projectId, skillId])
+  @@map("project_skills")
+}
+
+model Experience {
+  id          String         @id @default(uuid()) @db.Uuid
+  type        ExperienceType
+  title       String
+  company     String?
+  location    String?
+  startDate   DateTime       @db.Date
+  endDate     DateTime?      @db.Date
+  description String?
+  order       Int            @default(0)
+
+  @@map("experiences")
+}
+
+model Message {
+  id            String   @id @default(uuid()) @db.Uuid
+  name          String
+  profilePicUrl String?
+  email         String
+  subject       String?
+  message       String
+  isRead        Boolean  @default(false)
+  createdAt     DateTime @default(now())
+
+  @@map("messages")
 }

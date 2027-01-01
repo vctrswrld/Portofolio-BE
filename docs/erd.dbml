@@ -4,6 +4,11 @@ Enum experienceType {
   organization
 }
 
+Enum projectStatus {
+  ongoing
+  completed
+}
+
 Table profile {
   id uuid [pk]
   name varchar [not null]
@@ -37,6 +42,7 @@ Table projects {
   title varchar [not null]
   slug varchar [not null, unique]
   imageUrl text // gambar sampul
+status ProjectStatus [default: 'ongoing']
   order int
   createdAt timestamp [default: `now()`]
 }
@@ -64,11 +70,11 @@ Table projectSkills {
 
 Table experiences {
   id uuid [pk]
-  type experienceType [not null]
+  type ExperienceType [not null]
   title varchar [not null]
   company varchar
   location varchar
-  startDate date
+  startDate date [not null]
   endDate date // kosong = ongoing
   description text
   order int
