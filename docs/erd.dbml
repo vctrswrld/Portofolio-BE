@@ -1,5 +1,86 @@
-Table users {
-  id int [primary key]
-  email varchar [unique]
-  created_at timestamp
+Enum experienceType {
+  work
+  education
+  organization
+}
+
+Table profile {
+  id uuid [pk]
+  name varchar [not null]
+  headline varchar
+  description text
+  photoUrl text
+  resumeUrl text
+  email varchar
+  location varchar
+  createdAt timestamp [default: `now()`]
+}
+
+Table socialLinks {
+  id uuid [pk]
+  profileId uuid [not null, ref: > profile.id]
+  platform varchar [not null]
+  url text [not null]
+  order int
+}
+
+Table skills {
+  id uuid [pk]
+  name varchar [not null, unique]
+  category varchar
+  iconUrl text
+  order int
+}
+
+Table projects {
+  id uuid [pk]
+  title varchar [not null]
+  slug varchar [not null, unique]
+  imageUrl text // gambar sampul
+  order int
+  createdAt timestamp [default: `now()`]
+}
+
+Table projectDetails {
+  id uuid [pk]
+  projectId uuid [not null, unique, ref: - projects.id]
+  images "text[]"
+  problem text
+  solution text
+  implementation text
+  keyFeatures "text[]"
+  githubUrl text
+  siteUrl text
+}
+
+Table projectSkills {
+  projectId uuid [not null, ref: > projects.id]
+  skillId uuid [not null, ref: > skills.id]
+
+  indexes {
+    (projectId, skillId) [pk]
+  }
+}
+
+Table experiences {
+  id uuid [pk]
+  type experienceType [not null]
+  title varchar [not null]
+  company varchar
+  location varchar
+  startDate date
+  endDate date // kosong = ongoing
+  description text
+  order int
+}
+
+Table messages {
+  id uuid [pk]
+  name varchar [not null]
+  profilePicUrl text // opsional
+  email varchar [not null]
+  subject varchar
+  message text [not null]
+  isRead boolean [default: false]
+  createdAt timestamp [default: `now()`]
 }
